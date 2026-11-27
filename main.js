@@ -1,9 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
     
-    const analyzeBtn = document.querySelector('.btn-primary');
+    const analyzeBtn = document.getElementById('analyze-btn');
     const textInput = document.querySelector('.text-input');
     const errorMsg = document.querySelector('.error-message');
     const resultsSection = document.getElementById('results-section');
+    const loadingSection = document.getElementById('loading-section');
+    const wordCountDisplay = document.getElementById('word-count');
+    const fileInfo = document.getElementById('file-info');
+    const fileNameDisplay = document.getElementById('file-name');
+
+    // Элементы для загрузки файла
+    const uploadBtn = document.getElementById('upload-btn');
+    const fileInput = document.getElementById('file-input');
 
     // Тестовые данные (как будто их прислал сервер)
     const mockData = {
@@ -14,17 +22,24 @@ document.addEventListener('DOMContentLoaded', () => {
         complexWords: ['sustainable', 'controversial', 'implementation', 'predominantly']
     };
 
+    // Функция подсчёта слов
+    function updateWordCount() {
+        const text = textInput.value.trim();
+        const count = text.length === 0 ? 0 : text.split(/\s+/).length;
+        wordCountDisplay.textContent = count;
+    }
+
+    // Слушатель изменения текста для счётчика слов
+    textInput.addEventListener('input', updateWordCount);
+
     // Функция отрисовки результатов
     function renderResults(data) {
-        // 1. Показываем блок результатов
         resultsSection.style.display = 'block';
 
-        // 2. Заполняем уровень
         document.getElementById('level-badge').textContent = data.level;
         document.getElementById('level-name').textContent = data.levelName;
         document.getElementById('level-description').textContent = data.levelDescription;
 
-        // 3. Заполняем прогресс-бары
         document.getElementById('bar-a1a2').style.width = data.complexity.a1a2 + '%';
         document.getElementById('percent-a1a2').textContent = data.complexity.a1a2 + '%';
 
@@ -34,69 +49,108 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('bar-c1c2').style.width = data.complexity.c1c2 + '%';
         document.getElementById('percent-c1c2').textContent = data.complexity.c1c2 + '%';
 
-        // 4. Создаём теги сложных слов
         const tagsContainer = document.getElementById('complex-words');
-        tagsContainer.innerHTML = ''; // Очищаем старые теги
+        tagsContainer.innerHTML = '';
         data.complexWords.forEach(word => {
             const tag = document.createElement('span');
             tag.className = 'tag';
             tag.textContent = word;
             tagsContainer.appendChild(tag);
         });
+
+        // Прокрутка к результатам
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Обработчик клика по кнопке
+    // Функция показа ошибки
+    function showError(message) {
+        errorMsg.textContent = message;
+        errorMsg.style.display = 'block';
+    }
+
+    // Функция сброса ошибки
+    function clearError() {
+        errorMsg.textContent = '';
+        errorMsg.style.display = 'none';
+    }
+
+    // Обработчик клика по кнопке анализа
     analyzeBtn.addEventListener('click', () => {
         const text = textInput.value.trim();
 
-        // Сбрасываем ошибку
-        errorMsg.textContent = '';
-        errorMsg.style.display = 'none';
+        // Сбрасываем ошибку и скрываем результаты
+        clearError();
+        resultsSection.style.display = 'none';
 
         // Проверка: пустое ли поле
         if (text.length === 0) {
-            errorMsg.textContent = 'Пожалуйста, введите текст для анализа.';
-            errorMsg.style.display = 'block';
+            showError('Please, enter text for analysis.');
             return;
         }
 
         // Проверка: хватает ли слов
         const wordCount = text.split(/\s+/).length;
         if (wordCount < 50) {
-            errorMsg.textContent = `Текст слишком короткий. Введите минимум 50 слов (сейчас: ${wordCount}).`;
-            errorMsg.style.display = 'block';
+            showError(`Text is too short. Please enter at least 50 words (current: ${wordCount}).`);
             return;
         }
 
-        // Если всё ок — рисуем результаты
-        renderResults(mockData);
-    });
-        // === Загрузка файла ===
-    const uploadBtn = document.getElementById('upload-btn');
-    const fileInput = document.getElementById('file-input');
+        // Показываем индикатор загрузки и блокируем кнопку
+        loadingSection.style.display = 'block';
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = 'Analyzing...';
 
-    // При клике на кнопку вызываем клик по скрытому полю выбора файла
+        // Имитация задержки анализа (1.5 секунды)
+        setTimeout(() => {
+            // Скрываем индикатор загрузки
+            loadingSection.style.display = 'none';
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = 'Analyze Text';
+
+            // Отрисовываем результаты
+            renderResults(mockData);
+        }, 1500);
+    });
+
+    // === ЛОГИКА ЗАГРУЗКИ ФАЙЛА ===
     uploadBtn.addEventListener('click', () => {
         fileInput.click();
     });
 
-    // Когда файл выбран, читаем его и вставляем в textarea
     fileInput.addEventListener('change', (event) => {
-        const file = event.target.files[0]; // Берем первый выбранный файл
+        const file = event.target.files[0];
         
         if (file) {
+            // Проверка типа файла
+            if (!file.name.endsWith('.txt')) {
+                showError('Please select a .txt file only.');
+                return;
+            }
+
+            // Проверка размера файла (не более 5 МБ)
+            if (file.size > 5 * 1024 * 1024) {
+                showError('File is too large. Maximum size is 5 MB.');
+                return;
+            }
+
             const reader = new FileReader();
             
             reader.onload = (e) => {
-                textInput.value = e.target.result; // Вставляем текст в поле
+                textInput.value = e.target.result;
+                updateWordCount();
+                clearError();
                 
-                // Сбрасываем сообщение об ошибке, если оно было видно
-                errorMsg.textContent = '';
-                errorMsg.style.display = 'none';
+                // Показываем имя файла
+                fileNameDisplay.textContent = file.name;
+                fileInfo.style.display = 'block';
             };
             
-            // Читаем файл как обычный текст
+            reader.onerror = () => {
+                showError('Error reading file. Please try again.');
+            };
+            
             reader.readAsText(file);
         }
     });
+    // === КОНЕЦ ЛОГИКИ ЗАГРУЗКИ ФАЙЛА ===
 });

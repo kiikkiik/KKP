@@ -28,16 +28,31 @@
             
             <textarea class="text-input" rows="10" placeholder="Start typing or paste your text here..."></textarea>
             
-            <!-- ДОБАВЛЕН БЛОК ДЛЯ СООБЩЕНИЯ ОБ ОШИБКЕ -->
+            <!-- Счётчик слов -->
+            <div class="word-counter">Words: <span id="word-count">0</span></div>
+            
+            <!-- Блок для сообщения об ошибке -->
             <p class="error-message" style="color: red; display: none; margin-top: -10px; margin-bottom: 15px; font-size: 14px;"></p>
+
+            <!-- Информация о загруженном файле -->
+            <div class="file-info" id="file-info" style="display: none;">
+                <span>File: </span><span id="file-name"></span>
+            </div>
 
             <div class="actions">
                 <button class="btn btn-outline" id="upload-btn">Upload File</button>
-                <button class="btn btn-primary">Analyze Text</button>
+                <button class="btn btn-primary" id="analyze-btn">Analyze Text</button>
             </div>
-            <!-- Добавлено: скрытое поле для выбора файла -->
+            
+            <!-- Скрытое поле для выбора файла -->
             <input type="file" id="file-input" accept=".txt" style="display: none;">
         </section>
+
+        <!-- Индикатор загрузки -->
+        <div class="loading-section" id="loading-section" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing text complexity...</p>
+        </div>
 
         <section class="results-section" id="results-section" style="display: none;">
             <h2>Analysis Results</h2>
@@ -84,7 +99,7 @@
     </main>
 
     <footer>
-        <p>&copy; 2026 Thermal imaging monitoring.</p>
+        <p>&copy; 2026 English Text Analyzer — SFU Project</p>
     </footer>
 
     <!-- JAVASCRIPT -->
