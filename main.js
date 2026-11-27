@@ -71,4 +71,32 @@ document.addEventListener('DOMContentLoaded', () => {
         // Если всё ок — рисуем результаты
         renderResults(mockData);
     });
+        // === Загрузка файла ===
+    const uploadBtn = document.getElementById('upload-btn');
+    const fileInput = document.getElementById('file-input');
+
+    // При клике на кнопку вызываем клик по скрытому полю выбора файла
+    uploadBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // Когда файл выбран, читаем его и вставляем в textarea
+    fileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0]; // Берем первый выбранный файл
+        
+        if (file) {
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                textInput.value = e.target.result; // Вставляем текст в поле
+                
+                // Сбрасываем сообщение об ошибке, если оно было видно
+                errorMsg.textContent = '';
+                errorMsg.style.display = 'none';
+            };
+            
+            // Читаем файл как обычный текст
+            reader.readAsText(file);
+        }
+    });
 });

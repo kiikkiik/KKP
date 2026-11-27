@@ -32,9 +32,11 @@
             <p class="error-message" style="color: red; display: none; margin-top: -10px; margin-bottom: 15px; font-size: 14px;"></p>
 
             <div class="actions">
-                <button class="btn btn-outline">Upload File</button>
+                <button class="btn btn-outline" id="upload-btn">Upload File</button>
                 <button class="btn btn-primary">Analyze Text</button>
             </div>
+            <!-- Добавлено: скрытое поле для выбора файла -->
+            <input type="file" id="file-input" accept=".txt" style="display: none;">
         </section>
 
         <section class="results-section" id="results-section" style="display: none;">
